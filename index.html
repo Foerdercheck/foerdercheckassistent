@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fördercheck für Unternehmen</title>
+<style>
+body {margin:0;font-family:Segoe UI,Arial;background:#f6f9fb;}
+.fc-wrapper {display:flex;justify-content:center;padding:40px;}
+.fc-card {background:white;padding:40px;max-width:650px;width:100%;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,0.08);}
+h2 {color:#0B3C5D;margin-bottom:5px;}
+.fc-sub {color:#6b7280;margin-bottom:25px;}
+.fc-progress {position:relative;height:10px;background:#e5e7eb;border-radius:6px;margin-bottom:30px;}
+#fc-bar {height:10px;width:20%;background:#0F766E;border-radius:6px;transition:0.4s;}
+#fc-progress-text {position:absolute;right:0;top:-22px;font-size:13px;color:#6b7280;}
+.fc-step {display:none;}
+.fc-step:first-child {display:block;}
+input,select {width:100%;padding:14px;margin:10px 0;border-radius:6px;border:1px solid #d1d5db;font-size:15px;}
+label {font-weight:600;font-size:14px;color:#374151;}
+button {margin-top:10px;background:#0F766E;color:white;border:none;padding:14px;border-radius:8px;font-weight:600;cursor:pointer;width:100%;}
+button:hover {background:#0B5E58;}
+.result-card {margin-top:30px;padding:30px;background:#f0fdf4;border-radius:10px;border:1px solid #bbf7d0;}
+.result-money {font-size:40px;font-weight:700;color:#0B3C5D;margin:10px 0;}
+.cta-btn {display:inline-block;margin-top:20px;padding:16px 26px;background:#0F766E;color:white;text-decoration:none;border-radius:8px;font-weight:600;}
+.cta-btn:hover {background:#0B5E58;}
+</style>
+</head>
+<body>
+
+<div class="fc-wrapper">
+<div class="fc-card">
+
+<h2>Fördercheck für Unternehmen</h2>
+<p class="fc-sub">Berechnen Sie in wenigen Schritten Ihr mögliches Förderpotenzial für Mitarbeiterweiterbildungen.</p>
+
+<div class="fc-progress">
+  <div id="fc-bar"></div>
+  <span id="fc-progress-text">20%</span>
+</div>
+
+<form id="leadForm">
+
+<!-- Schritt 1: Unternehmensdaten -->
+<div class="fc-step" id="step1">
+  <input name="unternehmen" placeholder="Unternehmen" required>
+  <input name="ansprechpartner" placeholder="Ansprechpartner" required>
+  <input name="email" placeholder="E-Mail" required>
+  <button type="button" onclick="nextStep(2)">Weiter</button>
+</div>
+
+<!-- Schritt 2: Unternehmensgröße -->
+<div class="fc-step" id="step2">
+  <label>Wie viele Mitarbeiter hat Ihr Unternehmen?</label>
+  <select id="mitarbeiter">
+    <option value="1-9">1–9 Mitarbeiter</option>
+    <option value="10-49">10–49 Mitarbeiter</option>
+    <option value="50-249">50–249 Mitarbeiter</option>
+    <option value="250+">250+ Mitarbeiter</option>
+  </select>
+  <button type="button" onclick="nextStep(3)">Weiter</button>
+</div>
+
+<!-- Schritt 3: Weiterbildung -->
+<div class="fc-step" id="step3">
+  <label>Wie viele Mitarbeiter sollen geschult werden?</label>
+  <input id="teilnehmer" type="number" placeholder="z.B. 5">
+  <label>Welche Weiterbildung ist geplant?</label>
+  <select id="kursart">
+    <option value="2000">Digitalisierung</option>
+    <option value="2500">Führungskräfteentwicklung</option>
+    <option value="1800">Projektmanagement</option>
+    <option value="3000">KI / Data</option>
+    <option value="1500">Software / IT</option>
+  </select>
+  <button type="button" onclick="nextStep(4)">Weiter</button>
+</div>
+
+<!-- Schritt 4: Pflichtschulung -->
+<div class="fc-step" id="step4">
+  <label>Handelt es sich um eine Pflichtschulung?</label>
+  <select id="pflicht">
+    <option value="nein">Nein</option>
+    <option value="ja">Ja</option>
+    <option value="unsicher">Unsicher</option>
+  </select>
+  <button type="button" onclick="calculate()">Ergebnis anzeigen</button>
+</div>
+
+</form>
+
+<div id="result"></div>
+
+</div>
+</div>
+
+<script>
+function nextStep(step){
+  document.querySelectorAll(".fc-step").forEach(s=>s.style.display="none");
+  document.getElementById("step"+step).style.display="block";
+  let percent=step*20;
+  document.getElementById("fc-bar").style.width=percent+"%";
+  document.getElementById("fc-progress-text").innerText=percent+"%";
+}
+
+function calculate(){
+  let size=document.getElementById("mitarbeiter").value;
+  let participants=document.getElementById("teilnehmer").value || 1;
+  let cost=document.getElementById("kursart").value;
+  let pflicht=document.getElementById("pflicht").value;
+  let rate=0, wageRate=0;
+
+  if(size==="1-9"){rate=1.0; wageRate=0.75}
+  else if(size==="10-49"){rate=0.5; wageRate=0.5}
+  else if(size==="50-249"){rate=0.4; wageRate=0.25}
+  else{rate=0.25; wageRate=0.25}
+
+  let total=participants*cost;
+  let funding=total*rate;
+  let wageExample=participants*1200*wageRate;
+
+  if(pflicht==="ja"){
+    document.getElementById("result").innerHTML=`
+      <div class="result-card">
+        <h3 style="color:#dc2626;">Leider wahrscheinlich nicht förderfähig</h3>
+        <p>Pflichtschulungen sind in der Regel nicht über das Qualifizierungschancengesetz förderfähig.</p>
+      </div>
+    `;
+  }else{
+    document.getElementById("result").innerHTML=`
+      <div class="result-card">
+        <h3 style="color:#15803d;">Gute Nachrichten!</h3>
+        <p>Ihr Unternehmen könnte eine Förderung erhalten.</p>
+        <div class="result-money">${Math.round(funding).toLocaleString()} €</div>
+        <p>Mögliche Förderung der Weiterbildungskosten.</p>
+        <p style="margin-top:10px;">Zusätzlich könnten etwa <strong>${Math.round(wageExample).toLocaleString()} € Lohnkosten</strong> während der Weiterbildung gefördert werden.</p>
+        <a href="#pdf" class="cta-btn">PDF Förderbericht herunterladen</a>
+        <a href="https://calendly.com/dein-termin-link" target="_blank" class="cta-btn">Kostenlose Beratung buchen</a>
+      </div>
+    `;
+  }
+  sendLead();
+}
+
+function sendLead(){
+  fetch("https://hook.zapier.com/hooks/catch/XXXXXXX",{
+    method:"POST",
+    body:new FormData(document.getElementById("leadForm"))
+  });
+}
+</script>
+
+</body>
+</html>
